@@ -1,0 +1,78 @@
+% Build: tectonic resume.tex, then copy resume.pdf to ../public/osama-ayaz-resume.pdf
+\documentclass[letterpaper,10pt]{article}
+\usepackage[top=0.4in,bottom=0.35in,left=0.55in,right=0.55in]{geometry}
+\usepackage{titlesec,enumitem,tabularx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Osama Ayaz - Resume},pdfauthor={Osama Ayaz}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\scshape\large}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{4pt}{3pt}
+\setlist[itemize]{label=--,leftmargin=0.25in,itemsep=0pt,parsep=0pt,topsep=1pt}
+\newcommand{\entry}[3]{\vspace{1pt}\textbf{#1} $|$ \textit{#2}\hfill #3\par}
+\newcommand{\job}[4]{\vspace{1pt}\textbf{#1}\hfill #2\par\textit{#3}\hfill\textit{#4}\par}
+\begin{document}
+\begin{center}
+{\Huge\scshape Osama Ayaz}\\[3pt]
+Full-Stack Web Developer --- React, Next.js, Node.js, PostgreSQL\\[2pt]
+\small +92-335-3505169 $|$ \href{mailto:usamaayaz475@gmail.com}{usamaayaz475@gmail.com} $|$
+\href{https://www.linkedin.com/in/osama-ayaz-2005abc}{linkedin.com/in/osama-ayaz-2005abc} $|$
+\href{https://github.com/usama-codes}{github.com/usama-codes} $|$
+\href{https://www.osamaayaz.dev}{osamaayaz.dev}
+\end{center}
+\vspace{-8pt}
+\section{Projects}
+\entry{MediAssist}{Next.js, PostgreSQL, Drizzle ORM, Clerk}{Oct. 2025}
+\begin{itemize}
+\item Architected and built a full-stack medical voice platform with authenticated users, persistent sessions, and generated clinical summaries
+\item Designed relational schemas for users, conversations, transcripts, and reports using Drizzle ORM with PostgreSQL
+\item Abstracted third-party speech and AI services behind internal API layers to decouple vendor dependencies
+\item Implemented Clerk authentication with middleware-enforced protection across all private routes and API endpoints
+\item Improved client-side performance through dynamic imports, route-level code splitting, and optimized data fetching
+\item Enabled replayable conversation history and structured report generation for longitudinal user tracking
+\end{itemize}
+\entry{Lost \& Found Hub}{Next.js, TypeScript, MongoDB, NextAuth}{Dec. 2025 -- Jan. 2026}
+\begin{itemize}
+\item Designed and developed a centralized Lost \& Found system to replace fragmented WhatsApp groups and email chains
+\item Implemented item reporting, claiming, and verification flows to reduce false ownership and spam
+\item Enforced university-only access using email-domain restrictions and middleware-protected routes
+\item Built a contributor reputation system with points, badges, and leaderboards to drive user participation
+\item Implemented controlled contact sharing where personal details are revealed only after claim validation
+\item Designed REST APIs for items, users, claims, and reputation data using MongoDB and Mongoose
+\end{itemize}
+\entry{Medify (E-Pharmacy MVP)}{React, Node.js, Express, PostgreSQL}{2024}
+\begin{itemize}
+\item Built a role-based e-pharmacy MVP supporting customers, pharmacies, and administrators with JWT authentication
+\item Designed RESTful APIs for medicines, carts, orders, users, and inventory management
+\item Implemented real-time order status updates for pharmacies using WebSocket-based notifications
+\item Developed cart and checkout workflows with order lifecycle management and pricing calculations
+\item Built admin and pharmacy dashboards with analytics visualizations for orders and inventory
+\item Applied secure credential handling with bcrypt and enforced authorization at route and controller levels
+\end{itemize}
+\section{Experience}
+\job{Application Developer Intern}{Apr. 2026 -- Jun. 2026}{Cognitive Healthcare International, NSTP, NUST}{Islamabad, Pakistan}
+\begin{itemize}
+\item Developed and maintained Flutter applications following MVVM architecture with the Stacked framework
+\item Integrated healthcare and IoT devices including Smart Pill Box, Lepod Pro, digital thermometers, and BPW smart watches across Flutter and native Android (Java) implementations
+\item Worked with payment solutions including Stripe, Google Pay, Apple Pay, and Square to support secure transaction workflows
+\item Accelerated device-integration workflows by leveraging AI-assisted development tools, successfully reproducing complex integrations in significantly reduced time
+\item Collaborated with senior engineers in a hybrid development environment, contributing to feature development, debugging, and system integration efforts
+\end{itemize}
+\job{Deep Learning Intern}{Jun. 2024 -- Aug. 2024}{Murabbi \& Hamsan Tech}{Islamabad, Pakistan}
+\begin{itemize}
+\item Worked on real-world datasets, building complete experimentation and evaluation pipelines
+\item Developed internal visualizations and reports to communicate findings to non-technical stakeholders
+\item Operated independently in a research-driven engineering environment with minimal supervision
+\end{itemize}
+\section{Technical Skills}
+\textbf{Languages}: JavaScript, TypeScript, Python, C++, SQL, HTML, CSS\\
+\textbf{Frontend}: React, Next.js, Tailwind CSS, Flutter\\
+\textbf{Backend}: Node.js, Express, REST APIs, WebSockets\\
+\textbf{Databases}: PostgreSQL, MongoDB\\
+\textbf{Mobile}: Flutter, Dart, Android (Java), Stacked (MVVM)\\
+\textbf{Auth \& Services}: Clerk, NextAuth, JWT, Supabase, Neon\\
+\textbf{Developer Tools}: Git, Docker, Vercel, VS Code\\
+\textbf{Background}: Machine Learning, Deep Learning
+\section{Education}
+\job{National University of Sciences and Technology}{Islamabad, Pakistan}{Bachelor of Engineering in Software Engineering}{Sept. 2023 -- May 2027}
+\end{document}

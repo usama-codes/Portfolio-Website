@@ -1,52 +1,40 @@
+import { useState } from 'react';
+import Out from './Out';
+import Sea from './Sea';
+import useArt from './useArt';
+import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../content';
 
-import { Send } from 'lucide-react';
-import './Contact.css';
+export default function Contact() {
+  const [status, setStatus] = useState('');
+  const { src, time, shape } = useArt();
 
-const Contact = () => {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setStatus('Address copied');
+    } catch {
+      setStatus('Could not copy. Select the address instead.');
+    }
+    setTimeout(() => setStatus(''), 2500);
+  };
+
   return (
-    <section id="contact" className="contact-section">
-      <div className="contact-container">
-        <h2 className="contact-title">
-          <span className="accent-quote">&quot;</span> Get In Touch
-        </h2>
-        
-        <p className="contact-description">
-          I am currently looking for new opportunities, and my inbox is always open. Whether you have a question, want to collaborate on an AI project, or just want to say hello, I&apos;ll try my best to get back to you!
+    <footer id="contact" className="contact" data-time={time}>
+      <Sea key={time + shape} src={src} shape={shape} />
+      <div className="wrap">
+        <h2>Let’s talk.</h2>
+        <p>I am looking for software and AI roles, in Islamabad or remote.</p>
+        <p className="address"><Out href={`mailto:${EMAIL}`}>{EMAIL}</Out></p>
+        <p className="contact-row">
+          <button type="button" className="copy" onClick={copy}>Copy address</button>
+          <span role="status">{status}</span>
         </p>
-
-        <form className="contact-form" onSubmit={(e) => e.preventDefault()}>
-          <div className="form-group-row">
-            <div className="form-group">
-              <label htmlFor="name">NAME</label>
-              <input type="text" id="name" placeholder="Your name" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="email">EMAIL</label>
-              <input type="email" id="email" placeholder="your@email.com" />
-            </div>
-          </div>
-          <div className="form-group">
-            <label htmlFor="message">MESSAGE</label>
-            <textarea id="message" rows="5" placeholder="Tell me about your project ideas..."></textarea>
-          </div>
-          <button type="submit" className="submit-btn">
-            Send Message <Send size={16} />
-          </button>
-        </form>
+        <p className="links">
+          <Out href={GITHUB}>GitHub</Out>
+          <Out href={LINKEDIN}>LinkedIn</Out>
+          <Out href={RESUME}>Résumé</Out>
+        </p>
       </div>
-
-      <footer className="footer">
-        <div className="footer-links">
-          <a href="https://github.com/usama-codes" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/osama-ayaz-2005abc/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:usamaayaz475@gmail.com">Email</a>
-        </div>
-        <p className="copyright">
-          Designed & Built by Osama Ayaz
-        </p>
-      </footer>
-    </section>
+    </footer>
   );
-};
-
-export default Contact;
+}

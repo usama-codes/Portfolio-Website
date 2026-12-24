@@ -1,30 +1,33 @@
-# Portfolio Website
+# osamaayaz.dev
 
-This is a portfolio website built with HTML, CSS, and JavaScript.
+My portfolio: [www.osamaayaz.dev](https://www.osamaayaz.dev)
 
-## Overview
-This website showcases various projects and skills. It's designed to provide potential employers and clients with a quick view of my work and capabilities.
+Built with React, Vite and three.js.
 
-## How to Run Locally
-- You can open the `index.html` file directly in your web browser.
-- Alternatively, you can use a simple live server to run the project for better performance and functionality.
+## Run it
 
-## Project Structure
-```
-Portfolio-Website/
-│
-├── index.html     # Main entry point
-├── style.css      # Styles for the website
-├── script.js      # JavaScript for added functionality
-└── images/        # Folder containing images used in the website
+```bash
+npm install
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run lint
 ```
 
-## Features
-- Responsive design for various screen sizes.
-- Interactive elements using JavaScript.
-- Clear navigation and user-friendly layout.
+## Where things are
 
-## Contact/Social Links
-- [LinkedIn](#)
-- [GitHub](#)
-- [Email](#)
+| Path | What it holds |
+|---|---|
+| `src/content.js` | Projects, jobs, certificates and links. Most text changes happen here |
+| `src/components/` | Page sections |
+| `src/scenes/` | The two 3D scenes: the chess board in the hero and the Second Look lens |
+| `public/sea/` | The picture behind the contact section, for day and night, wide and tall screens |
+| `art/` | Blender scripts that made that picture. Textures and skies are from Poly Haven (CC0) |
+| `resume/resume.tex` | Résumé source. The built PDF is `public/osama-ayaz-resume.pdf` |
+
+## The 3D scenes
+
+They are plain three.js and load after the text, only when they are about to be seen. They
+stop drawing when off screen and skip the animation for people who prefer reduced motion.
+
+The board shows Paul Morphy's 1858 Opera Game, paused before the finish. To use another
+game, change `GAME` and `PAUSE` in `src/scenes/chess.js`.
