@@ -1,30 +1,31 @@
-# Portfolio Website
+# osamaayaz.dev
 
-This is a portfolio website built with HTML, CSS, and JavaScript.
+My portfolio: [www.osamaayaz.dev](https://www.osamaayaz.dev)
 
-## Overview
-This website showcases various projects and skills. It's designed to provide potential employers and clients with a quick view of my work and capabilities.
+Built with React, Vite and three.js.
 
-## How to Run Locally
-- You can open the `index.html` file directly in your web browser.
-- Alternatively, you can use a simple live server to run the project for better performance and functionality.
+## Run it
 
-## Project Structure
-```
-Portfolio-Website/
-│
-├── index.html     # Main entry point
-├── style.css      # Styles for the website
-├── script.js      # JavaScript for added functionality
-└── images/        # Folder containing images used in the website
+```bash
+npm install
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run lint
 ```
 
-## Features
-- Responsive design for various screen sizes.
-- Interactive elements using JavaScript.
-- Clear navigation and user-friendly layout.
+## Where things are
 
-## Contact/Social Links
-- [LinkedIn](#)
-- [GitHub](#)
-- [Email](#)
+| Path | What it holds |
+|---|---|
+| `src/content.js` | Projects, jobs, certificates and links. Most text changes happen here |
+| `src/components/` | Page sections |
+| `src/camera.js` | The scroll: from the opening, into each project, and on to the list |
+| `src/pager.js` | One wheel turn or key press moves one stop |
+| `src/scenes/` | The Second Look lens, the page's one 3D scene |
+| `resume/resume.tex` | Résumé source. The built PDF is `public/osama-ayaz-resume.pdf` |
+
+## How the scroll works
+
+The small screens under the name are the real project sections, seen from far away. Scrolling
+moves one camera: into a project, back out, across, and into the next. It follows the scroll
+position, so it also runs backwards. People who prefer reduced motion get direct cuts.

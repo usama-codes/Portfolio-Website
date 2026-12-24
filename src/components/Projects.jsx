@@ -1,230 +1,215 @@
-import { Code2, ExternalLink, Github, X } from "lucide-react";
-import { useState, useEffect } from "react";
-import "./Projects.css";
+import { useLayoutEffect, useState } from 'react';
+import Hero from './Hero';
+import Scene from './Scene';
+import Note from './Note';
+import Out from './Out';
+import Reshape from './Reshape';
+import Sketches from './Sketches';
+import Timer from './Timer';
+import { useCycle, useSteps } from './hooks';
+import { GITHUB, mainProjects, moreProjects } from '../content';
+import { aim } from '../camera';
+import words from '../words.json';
 
-// Project Images for Second Look
-import sl1 from "./assets/second-look/Screenshot 2026-07-24 032253.png";
-import sl2 from "./assets/second-look/Screenshot 2026-07-23 191055.png";
-import sl3 from "./assets/second-look/Screenshot 2026-07-23 191208.png";
-import sl4 from "./assets/second-look/Screenshot 2026-07-23 191306.png";
+const PANELS = ['open', 'look', 'raqam', 'say'];
+// The opening, then one screen of scrolling per panel, then half a screen per smaller project.
+const FIRST_ROW = PANELS.length + 1;
+const STOPS = [0, ...PANELS.map((_, i) => i + 1), ...moreProjects.map((_, i) => FIRST_ROW + i / 2)];
+const LAST = STOPS[STOPS.length - 1];
 
-// Project Images for MediAssist
-import ma1 from "./assets/medi-assist/Screenshot 2026-07-29 154721.png";
-import ma2 from "./assets/medi-assist/image copy.png";
-import ma3 from "./assets/medi-assist/image.png";
-import ma4 from "./assets/medi-assist/image copy 3.png";
-import ma5 from "./assets/medi-assist/image copy 4.png";
+const loadLens = () => import('../scenes/lens').then((m) => m.mountLens);
 
-const Projects = () => {
-  const [activeProject, setActiveProject] = useState(null);
+function Panel({ id, title, links, copy, active, near, onFocus, children }) {
+  // Each arrival gets a new key, so the scene plays from its beginning.
+  const [visits, setVisits] = useState(0);
+  const [was, setWas] = useState(active);
+  if (was !== active) {
+    setWas(active);
+    if (active) setVisits(visits + 1);
+  }
+  return (
+    <article className={`panel panel-${id}`} data-active={near} inert={near ? undefined : ''} onFocus={onFocus}>
+      <div className="art">{children(active, visits)}</div>
+      <div className="panel-foot">
+        <h2>{title}</h2>
+        <div className="panel-copy">{copy}</div>
+        <p className="links">
+          {links.map(([label, href]) => <Out key={label} href={href} label={`${title}: ${label}`}>{label}</Out>)}
+        </p>
+      </div>
+    </article>
+  );
+}
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && activeProject) {
-        setActiveProject(null);
-      }
+function Say({ inView }) {
+  const [i, next] = useCycle(words.length, 3800, inView);
+  const { word, parts } = words[i];
+  return (
+    <>
+    <button type="button" className="say" onClick={next} aria-label={`${word} is said ${parts.map((p) => p[0]).join(' ')}. Show another word`}>
+      <span className="say-written" key={word}>{word}</span>
+      <span className="say-parts" key={`${word}-parts`}>
+        {parts.map(([text, stressed], n) => (
+          <span key={text} data-stressed={stressed} style={{ '--n': n }}>{text}</span>
+        ))}
+      </span>
+    </button>
+    <Timer step={i} ms={3800} running={inView} />
+    </>
+  );
+}
+
+const QUESTIONS = [
+  { lang: 'ur', dir: 'rtl', text: 'اس مہینے کھانے پر کتنا خرچ ہوا؟' },
+  { lang: 'ur-Latn', dir: 'ltr', text: 'Is mahine khane par kitna kharch hua?' },
+  { lang: 'en', dir: 'ltr', text: 'How much did I spend on food this month?' },
+];
+
+function Ask({ inView }) {
+  const [i, next] = useCycle(QUESTIONS.length, 4200, inView);
+  const q = QUESTIONS[i];
+  return (
+    <>
+    <button type="button" className="raqam" onClick={next} aria-label="The same question in Urdu, Roman Urdu and English. Show the next one">
+      <span className="coin" style={{ '--turn': `${i * 360}deg` }}><span lang="ur">ر</span></span>
+      <span className="question" key={i} lang={q.lang} dir={q.dir}>
+        {q.text.split(' ').map((w, n) => <span key={n} style={{ '--n': n }}>{w}{' '}</span>)}
+      </span>
+    </button>
+    <Timer step={i} ms={4200} running={inView} />
+    </>
+  );
+}
+
+function Row({ project: p, active, onPick }) {
+  return (
+    <li data-active={active} onFocus={onPick} onClick={onPick}>
+      <h3>{p.name}</h3>
+      <div className="detail">
+      <p className="what">{p.what}<span className="built">{p.built}</span></p>
+      <p className="links">
+        {p.links.map(([label, href]) => <Out key={label} href={href} label={`${p.name}: ${label}`}>{label}</Out>)}
+      </p>
+      </div>
+    </li>
+  );
+}
+
+export default function Projects() {
+  const { ref, step, near, goTo } = useSteps(STOPS);
+  const open = step === null;
+  // On the opening screen all four run as small live screens; after that only the one in front.
+  const panel = (i) => ({
+    active: near && (open || step === 0 || step === i + 1),
+    near: open || step === i + 1,
+    onFocus: () => goTo(i + 1),
+  });
+  const row = open ? -1 : step - FIRST_ROW;
+
+  useLayoutEffect(() => {
+    const section = ref.current;
+    const stage = section.querySelector('.stage');
+    if (open) return undefined;
+    let frame = 0;
+    let live = true;
+    const draw = () => {
+      frame = 0;
+      aim(stage, Math.max(0, -section.getBoundingClientRect().top / window.innerHeight), PANELS.length);
     };
-
-    if (activeProject) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    }
+    const ask = () => { if (live) frame ||= requestAnimationFrame(draw); };
+    draw();
+    document.fonts?.ready.then(ask);
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
+      live = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', ask);
+      window.removeEventListener('resize', ask);
+      stage.querySelectorAll('.track, .hero, .hero-text').forEach((el) => el.removeAttribute('style'));
     };
-  }, [activeProject]);
-
-  const projects = [
-        {
-      title: "Raqam AI",
-      description:
-        "An Urdu-first personal finance assistant for users in Pakistan, combining a bilingual RTL-friendly dashboard with AI-powered financial education, data analysis, recommendations, and confirmation-gated actions. Includes transaction management, budgets, savings goals, voice conversations, CSV import, receipt OCR, alerts, and an auditable financial action log.",
-      techStack: [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Convex",
-        "Clerk",
-        "OpenAI Agents SDK",
-        "Google Gemini",
-        "Tailwind CSS",
-      ],
-      github: "https://github.com/usama-codes/raqam-ai",
-      live: "https://raqam-ai.vercel.app/",
-    },
-    {
-      title: "Second Look",
-      description:
-        "An AI-powered web application for skin lesion analysis and early detection, featuring on-device inference directly in the browser via TensorFlow.js.",
-      techStack: [
-        "Next.js",
-        "React",
-        "Tailwind CSS",
-        "TensorFlow.js",
-        "Firebase",
-        "Python",
-      ],
-      github: "https://github.com/usama-codes/isic-2024",
-      live: "https://isic-2024.vercel.app/",
-      images: [sl1, sl2, sl3, sl4],
-    },
-    {
-      title: "MediAssist",
-      description:
-        "An AI-powered telemedicine platform enabling real-time voice consultations with specialized medical agents, featuring symptom analysis, live transcription, and automated generation of structured medical reports.",
-      techStack: [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Tailwind CSS",
-        "Neon PostgreSQL",
-        "Drizzle ORM",
-        "Vapi AI",
-      ],
-      github: "https://github.com/usama-codes/medical-ai-voice-agent",
-      live: "https://medical-ai-voice-agent-sable.vercel.app/",
-      images: [ma1, ma2, ma3, ma4, ma5],
-    },
-    {
-      title: "Lost & Found Hub",
-      description:
-        "A full-stack platform for university communities featuring .edu-only registration, item reporting with multi-image uploads, ownership verification, and a gamified contributor leaderboard.",
-      techStack: ["Next.js", "TypeScript", "React", "MongoDB", "NextAuth"],
-      github: "https://github.com/usama-codes/lost-and-found-app",
-      live: "https://lost-and-found-c4nagjev1-usama-codes-projects.vercel.app/",
-    },
-    {
-      title: "Inquire",
-      description:
-        "A high-performance full-stack search engine utilizing an offline Python indexing pipeline and a persistent C++ query engine to rank over 190k Medium articles using TF-IDF.",
-      techStack: ["C++", "Python", "Flask", "React", "TypeScript", "NLTK"],
-      github: "https://github.com/usama-codes/search-engine",
-    },
-    {
-      title: "Aether Link — BLE Diagnostics & Health Hub",
-      description:
-        "A cross-platform Bluetooth Low Energy ecosystem surfacing real-time dashboard analytics from healthcare devices like the BPW1 Health Watch, Hipee Pill Box, and Lepod Pro ECG. Built a primary Flutter mobile app, a parallel native Android implementation, and a Java Swing desktop client bridging to a Python BLE subprocess. Also developed a Gemini CLI agent plugin to enforce strict MVVM architecture during AI-assisted code generation.",
-      techStack: ["Flutter", "Java", "Python", "Bluetooth LE", "Gemini AI"],
-    },
-    {
-      title: "Medify",
-      description:
-        "A full-stack e-pharmacy management platform featuring real-time WebSocket notifications, JWT authentication, and comprehensive dashboard analytics for both customers and pharmacies.",
-      techStack: ["React", "Node.js", "Express", "Supabase", "WebSocket"],
-      github: "https://github.com/usama-codes/medify",
-    },
-  ];
+  }, [open, ref]);
 
   return (
-    <section id="projects" className="projects-section">
-      <div className="section-header">
-        <Code2 className="section-icon" />
-        <h2>Featured Projects</h2>
-        <div className="section-line"></div>
+    <section ref={ref} className="journey" aria-label="Introduction and work" style={{ '--screens': LAST + 1 }}>
+      {STOPS.map((at) => <i key={at} id={at === 1 ? 'work' : undefined} className="stop" style={{ '--at': at }} />)}
+      <div className="stage">
+      <Hero projects={mainProjects} active={open || step === 0} onPick={(i) => goTo(i + 1)} />
+      <div className="track">
+      <Panel
+        id="open"
+        {...panel(0)}
+        title="OpenProject, but it listens"
+        links={[['Code', `${GITHUB}/adaptive-user-interfaces`]]}
+        copy={
+          <>
+            <p>Say what you need and the software rearranges itself, but never past what you are allowed to do.</p>
+            <Note label="The bug every test missed" title="Everyone was the admin">
+              <p>All the tests passed. In the browser, every user was acting as the admin.</p>
+              <p>
+                The page never told the service who was signed in, so it fell back to its own
+                account. The tests sent a real user’s token, so they never saw it.
+              </p>
+              <p>Now OpenProject signs each user’s identity into the page, and the service checks it.</p>
+            </Note>
+          </>
+        }
+      >
+        {(active) => <Reshape inView={active} />}
+      </Panel>
+
+      <Panel
+        id="look"
+        {...panel(1)}
+        title="Second Look"
+        links={[['Site', 'https://isic-2024.vercel.app/'], ['Code', `${GITHUB}/isic-2024`]]}
+        copy={
+          <>
+            <p>Checks a photo of a skin spot without the photo ever leaving your device.</p>
+            <Note label="What the first version got wrong" title="It missed 73 of 79 cancers">
+              <p>The first model scored an AUC of 0.87, which sounds good. At its cut-off it caught 6 of 79 cancers.</p>
+              <p>
+                Three mistakes sat underneath. The website fed it photos with red and blue swapped.
+                Brightness was scaled down twice. And photos of the same patient could land in both
+                training and testing.
+              </p>
+              <p>The cut-off was the last mistake: it was tuned for balance, when a screening tool should be tuned to miss less.</p>
+              <p>A corrected model is in training. Until it is ready, the site still runs the first one.</p>
+            </Note>
+          </>
+        }
+      >
+        {(active) => <Scene load={loadLens} paused={!active} />}
+      </Panel>
+
+      <Panel
+        id="raqam"
+        {...panel(2)}
+        title="Raqam AI"
+        links={[['Site', 'https://raqam-ai.vercel.app/'], ['Code', `${GITHUB}/raqam-ai`]]}
+        copy={<p>Ask your money a question, in Urdu first. It answers from your own accounts and changes nothing until you say yes.</p>}
+      >
+        {(active, visit) => <Ask key={visit} inView={active} />}
+      </Panel>
+
+      <Panel
+        id="say"
+        {...panel(3)}
+        title="SayRight"
+        links={[['Site', 'https://sayright-app.vercel.app'], ['Code', `${GITHUB}/sayright`]]}
+        copy={<p>Say a hard name out loud and see which sound went wrong. Native speakers score 95 out of 100 on average.</p>}
+      >
+        {(active, visit) => <Say key={visit} inView={active} />}
+      </Panel>
       </div>
 
-      <div className="projects-grid">
-        {projects.map((project, index) => (
-          <div
-            key={index}
-            className={`project-card animate-fade-in ${project.live ? "clickable-card" : ""}`}
-            style={{ animationDelay: `${index * 0.1}s` }}
-            onClick={() => project.live && setActiveProject(project)}
-            role={project.live ? "button" : undefined}
-            tabIndex={project.live ? 0 : undefined}
-            onKeyDown={(e) => {
-              if (project.live && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                setActiveProject(project);
-              }
-            }}
-          >
-            <div className="project-header">
-              <h3 className="project-title">{project.title}</h3>
-              <div
-                className="project-links"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-              >
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub Repository"
-                  >
-                    <Github size={18} />
-                  </a>
-                )}
-                {project.live && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Live Demo"
-                  >
-                    <ExternalLink size={18} />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            <p className="project-description">{project.description}</p>
-
-            <div className="project-tech-stack">
-              {project.techStack.map((tech) => (
-                <span key={tech} className="tech-item">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
+      <ul className="more" aria-label="More projects" data-active={open || row >= 0} style={{ '--row': Math.max(row, 0) }}>
+        {moreProjects.map((p, i) => (
+          <Row key={p.name} project={p} active={open || row === i} onPick={() => goTo(FIRST_ROW + i)} />
         ))}
+        {!open && <li className="sketch-slot" role="presentation"><Sketches active={row} /></li>}
+      </ul>
       </div>
-
-      {activeProject && (
-        <div
-          className="project-modal-overlay"
-          onClick={() => setActiveProject(null)}
-        >
-          <div
-            className="project-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="close-modal-btn"
-              onClick={() => setActiveProject(null)}
-              aria-label="Close modal"
-              autoFocus
-            >
-              <X size={24} />
-            </button>
-            <h3 className="modal-title">{activeProject.title}</h3>
-            {activeProject.images && activeProject.images.length > 0 ? (
-              <div className="modal-gallery">
-                {activeProject.images.map((img, i) => (
-                  <img
-                    key={i}
-                    src={img}
-                    alt={`${activeProject.title} screenshot ${i + 1}`}
-                    className="modal-image"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="modal-no-images">
-                <p>No preview pictures available for this project.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </section>
   );
-};
-
-export default Projects;
+}

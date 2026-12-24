@@ -1,86 +1,62 @@
+import Note from './Note';
+import Out from './Out';
+import { Graph, Kernel, Packets } from './Snippets';
+import { useInView } from './hooks';
+import { certificates } from '../content';
 
-import { Briefcase } from 'lucide-react';
-import './Experience.css';
-
-const Experience = () => {
-  const experiences = [
-    {
-      title: "Flutter Development Internship",
-      company: "Cognitive Health International (CHI)",
-      date: "Apr 2026 - Jun 2026",
-      description: "Developed Aether Link, a cross-platform BLE ecosystem for healthcare devices, and built a Gemini CLI agent plugin enforcing strict MVVM architecture.",
-      skills: ["Flutter", "Java", "Python", "BLE", "Gemini AI"]
-    },
-    {
-      title: "ML/DL Intern",
-      company: "Murabbi",
-      date: "Jun 2024 - Sep 2024",
-      description: "Worked on ISIC-2024 Kaggle competition using a mix of Machine Learning and Deep Learning algorithms.",
-      skills: ["Machine Learning", "Data Analysis", "Python"]
-    }
-  ];
-
-  const education = [
-    {
-      title: "Bachelor of Engineering in Software Engineering",
-      institution: "SEECS, NUST",
-      date: "2023 - Current",
-    },
-    {
-      title: "FSc Pre-Engineering",
-      institution: "Aziz Bhatti Shaheed Army College Mardan",
-      date: "2021 - 2023",
-    }
-  ];
-
+function Role({ when, title, where, line, Snippet, children }) {
+  const { ref, inView, seen } = useInView(0.3);
   return (
-    <section id="experience" className="experience-section">
-      <div className="section-header">
-        <Briefcase className="section-icon" />
-        <h2>Experience & Education</h2>
-        <div className="section-line"></div>
+    <article ref={ref} className="role wrap" data-seen={seen}>
+      <div>
+        <h2>{title}</h2>
+        <p className="when">{where}, {when}</p>
+        <p className="line">{line}</p>
+        {children}
       </div>
+      <Snippet running={inView} />
+    </article>
+  );
+}
 
-      <div className="timeline-container">
-        <div className="timeline-section">
-          <h3 className="timeline-category">Experience</h3>
-          <div className="timeline">
-            {experiences.map((exp, index) => (
-              <div key={index} className="timeline-item">
-                <div className="timeline-dot"></div>
-                <div className="timeline-date">{exp.date}</div>
-                <div className="timeline-content">
-                  <h4 className="timeline-title">{exp.title} <span>@ {exp.company}</span></h4>
-                  <p className="timeline-description">{exp.description}</p>
-                  <div className="timeline-skills">
-                    {exp.skills.map(skill => (
-                      <span key={skill} className="timeline-skill-tag">{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="timeline-section">
-          <h3 className="timeline-category">Education</h3>
-          <div className="timeline">
-            {education.map((edu, index) => (
-              <div key={index} className="timeline-item">
-                <div className="timeline-dot"></div>
-                <div className="timeline-date">{edu.date}</div>
-                <div className="timeline-content">
-                  <h4 className="timeline-title">{edu.title}</h4>
-                  <p className="timeline-description">{edu.institution}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+export default function Experience() {
+  return (
+    <section id="experience" aria-label="Experience and education">
+      <Role
+        title="Application Developer" where="Internship at Cognitive Healthcare International" when="Apr to Jun 2026"
+        line="Flutter and Android apps that talk to pill boxes, watches and thermometers."
+        Snippet={Packets}
+      />
+      <Role
+        title="Deep Learning Intern" where="Murabbi" when="Jun to Aug 2024"
+        line="Training and evaluation pipelines for models that read images."
+        Snippet={Kernel}
+      />
+      <Role
+        title="Emotion from EEG" where="Unpublished manuscript" when="2026"
+        line="A graph network that reads mood from 32 electrodes on the scalp."
+        Snippet={Graph}
+      >
+        <Note label="How well it works" title="85.4%, with a catch">
+          <p>
+            Muhammad Amjad and I tested it on recordings from 32 people, holding out one person
+            each time. It got 85.4% right. Always giving the most common answer gets 79%.
+          </p>
+          <p>
+            The catch: before that test, the model had already trained on some recordings from
+            everyone, and we kept its best round on the person being tested. On someone truly new,
+            expect less. A test from a cold start comes next.
+          </p>
+          <p><Out href="https://github.com/devvMuhammad/eeg-project">Code</Out></p>
+        </Note>
+      </Role>
+      <div className="study wrap">
+        <h2>Software Engineering at NUST</h2>
+        <p className="when">Bachelor of Engineering, 2023 to 2027</p>
+        <p className="links certs">
+          {certificates.map(([name, href]) => <Out key={href} href={href}>{name}</Out>)}
+        </p>
       </div>
     </section>
   );
-};
-
-export default Experience;
+}

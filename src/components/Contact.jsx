@@ -1,52 +1,66 @@
+import { useEffect, useRef, useState } from 'react';
+import Clock from './Clock';
+import Letters from './Letters';
+import Out from './Out';
+import { useInView } from './hooks';
+import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../content';
 
-import { Send } from 'lucide-react';
-import './Contact.css';
+export default function Contact() {
+  const { ref, seen } = useInView(0.3);
+  const address = useRef(null);
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('');
 
-const Contact = () => {
+  useEffect(() => {
+    if (!status) return undefined;
+    const id = setTimeout(() => {
+      setCopied(false);
+      setStatus('');
+    }, 3200);
+    return () => clearTimeout(id);
+  }, [status]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setStatus('Address copied');
+    } catch {
+      window.getSelection().selectAllChildren(address.current);
+      setStatus('Selected. Copy it with your keyboard or menu.');
+    }
+  };
+
+  // The heading itself answers a copy: it rolls over from one line to the other.
   return (
-    <section id="contact" className="contact-section">
-      <div className="contact-container">
-        <h2 className="contact-title">
-          <span className="accent-quote">&quot;</span> Get In Touch
-        </h2>
-        
-        <p className="contact-description">
-          I am currently looking for new opportunities, and my inbox is always open. Whether you have a question, want to collaborate on an AI project, or just want to say hello, I&apos;ll try my best to get back to you!
-        </p>
-
-        <form className="contact-form" onSubmit={(e) => e.preventDefault()}>
-          <div className="form-group-row">
-            <div className="form-group">
-              <label htmlFor="name">NAME</label>
-              <input type="text" id="name" placeholder="Your name" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="email">EMAIL</label>
-              <input type="email" id="email" placeholder="your@email.com" />
-            </div>
-          </div>
-          <div className="form-group">
-            <label htmlFor="message">MESSAGE</label>
-            <textarea id="message" rows="5" placeholder="Tell me about your project ideas..."></textarea>
-          </div>
-          <button type="submit" className="submit-btn">
-            Send Message <Send size={16} />
-          </button>
-        </form>
-      </div>
-
-      <footer className="footer">
-        <div className="footer-links">
-          <a href="https://github.com/usama-codes" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/osama-ayaz-2005abc/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:usamaayaz475@gmail.com">Email</a>
+    <footer id="contact" className="contact" ref={ref} data-seen={seen} data-copied={copied}>
+      <div className="wide">
+        <div className="answer">
+          <h2><Letters text="Let’s talk." /></h2>
+          <div aria-hidden="true"><Letters text="Talk soon." /></div>
         </div>
-        <p className="copyright">
-          Designed & Built by Osama Ayaz
-        </p>
-      </footer>
-    </section>
+        <div className="contact-foot">
+          <div>
+            <p>I am looking for software and AI roles, in Islamabad or remote. It is <Clock /> here.</p>
+            <p className="address"><span ref={address}><Out href={`mailto:${EMAIL}`}>{EMAIL}</Out></span></p>
+            <p className="contact-row">
+              <button type="button" className="copy" onClick={copy}>
+                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                  <path className="sheets" d="M7 6V4.500A1.500 1.500 0 0 1 8.500 3h7A1.500 1.500 0 0 1 17 4.500v7a1.500 1.500 0 0 1-1.500 1.500H14M4.500 7h7A1.500 1.500 0 0 1 13 8.500v7a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3 15.500v-7A1.500 1.500 0 0 1 4.500 7Z" />
+                  <path className="tick" pathLength="1" d="M4 10.500 8.500 15 16.500 5.500" />
+                </svg>
+                Copy address
+              </button>
+              <span role="status" className={copied ? 'hidden' : undefined}>{status}</span>
+            </p>
+          </div>
+          <p className="links">
+            <Out href={GITHUB}>GitHub</Out>
+            <Out href={LINKEDIN}>LinkedIn</Out>
+            <Out href={RESUME}>Résumé</Out>
+          </p>
+        </div>
+      </div>
+    </footer>
   );
-};
-
-export default Contact;
+}

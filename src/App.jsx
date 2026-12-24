@@ -1,40 +1,41 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
+import Header from './components/Header';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Contact from './components/Contact';
-import CustomCursor from './components/CustomCursor';
-import './App.css';
+import Ruler from './components/Ruler';
+import { mainProjects, moreProjects } from './content';
+import { startPager } from './pager';
 
+// In page order, one per stop.
+const MARKS = [
+  { name: 'Osama Ayaz' },
+  ...mainProjects.map((name) => ({ name })),
+  ...moreProjects.map(({ name }) => ({ name, small: true })),
+  { name: 'Experience' },
+  { name: 'Contact' },
+];
 
-function App() {
-  const [theme, setTheme] = useState('dark');
-
+export default function App() {
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  };
+    // The page is drawn after the browser has already looked for the #section.
+    const { hash } = window.location;
+    if (hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    return startPager();
+  }, []);
 
   return (
-    <div className="app">
-      <CustomCursor />
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
-      <main className="main-content">
-        <Hero />
-        <About />
+    <>
+      <a className="skip" href="#work">Skip to work</a>
+      <Header />
+      <main>
         <Projects />
         <Experience />
-        <Contact />
       </main>
+      <Contact />
+      <Ruler marks={MARKS} />
       <Analytics />
-    </div>
+    </>
   );
 }
-
-export default App;

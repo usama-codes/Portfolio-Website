@@ -1,0 +1,90 @@
+[
+ {
+  "word": "Worcestershire",
+  "slug": "worcestershire",
+  "parts": [
+   [
+    "woo",
+    true
+   ],
+   [
+    "stuh",
+    false
+   ],
+   [
+    "shuh",
+    false
+   ]
+  ]
+ },
+ {
+  "word": "Hermès",
+  "slug": "hermes",
+  "parts": [
+   [
+    "air",
+    false
+   ],
+   [
+    "mez",
+    true
+   ]
+  ]
+ },
+ {
+  "word": "Huawei",
+  "slug": "huawei",
+  "parts": [
+   [
+    "wah",
+    true
+   ],
+   [
+    "way",
+    false
+   ]
+  ]
+ },
+ {
+  "word": "Saoirse",
+  "slug": "saoirse",
+  "parts": [
+   [
+    "sur",
+    true
+   ],
+   [
+    "shuh",
+    false
+   ]
+  ]
+ },
+ {
+  "word": "Leicester",
+  "slug": "leicester",
+  "parts": [
+   [
+    "le",
+    true
+   ],
+   [
+    "stuh",
+    false
+   ]
+  ]
+ },
+ {
+  "word": "quinoa",
+  "slug": "quinoa",
+  "parts": [
+   [
+    "keen",
+    true
+   ],
+   [
+    "wah",
+    false
+   ]
+  ]
+ }
+]
