@@ -1,11 +1,21 @@
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import Header from './components/Header';
-import Hero from './components/Hero';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Contact from './components/Contact';
+import Ruler from './components/Ruler';
+import { mainProjects, moreProjects } from './content';
 import { startPager } from './pager';
+
+// In page order, one per stop.
+const MARKS = [
+  { name: 'Osama Ayaz' },
+  ...mainProjects.map((name) => ({ name })),
+  ...moreProjects.map(({ name }) => ({ name, small: true })),
+  { name: 'Experience' },
+  { name: 'Contact' },
+];
 
 export default function App() {
   useEffect(() => {
@@ -20,11 +30,11 @@ export default function App() {
       <a className="skip" href="#work">Skip to work</a>
       <Header />
       <main>
-        <Hero />
         <Projects />
         <Experience />
       </main>
       <Contact />
+      <Ruler marks={MARKS} />
       <Analytics />
     </>
   );

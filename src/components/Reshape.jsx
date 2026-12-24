@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Timer from './Timer';
 import { useCycle } from './hooks';
 
 const TASKS = [
@@ -56,6 +57,7 @@ export default function Reshape({ inView }) {
   const shown = done ? request : REQUESTS[(step + REQUESTS.length - 1) % REQUESTS.length];
 
   return (
+    <>
     <button type="button" className="reshape" onClick={next} aria-label={`Example request: ${request.say}. Show the next one`}>
       <span className="ask" aria-hidden="true">
         {request.say.slice(0, typed)}<i />
@@ -76,5 +78,7 @@ export default function Reshape({ inView }) {
         <span className="refusal">{request.refused}</span>
       </span>
     </button>
+    <Timer step={step} ms={5200} running={inView} />
+    </>
   );
 }

@@ -9,7 +9,7 @@ function Role({ when, title, where, line, Snippet, children }) {
   return (
     <article ref={ref} className="role wrap" data-seen={seen}>
       <div>
-        <h3>{title}</h3>
+        <h2>{title}</h2>
         <p className="when">{where}, {when}</p>
         <p className="line">{line}</p>
         {children}
@@ -51,7 +51,7 @@ export default function Experience() {
         </Note>
       </Role>
       <div className="study wrap">
-        <h3>Software Engineering at NUST</h3>
+        <h2>Software Engineering at NUST</h2>
         <p className="when">Bachelor of Engineering, 2023 to 2027</p>
         <p className="links certs">
           {certificates.map(([name, href]) => <Out key={href} href={href}>{name}</Out>)}

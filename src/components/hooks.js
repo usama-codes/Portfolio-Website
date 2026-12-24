@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { glide } from '../pager';
 
 /** `seen` turns true once and stays; `inView` follows the element. */
 export function useInView(threshold = 0.35) {
@@ -65,7 +66,7 @@ export function useSteps(stops) {
 
   const goTo = (i) => {
     if (step === null || i === step) return;
-    ref.current.querySelectorAll('.stop')[i].scrollIntoView();
+    glide(window.scrollY + ref.current.querySelectorAll('.stop')[i].getBoundingClientRect().top);
   };
   return { ref, step, near, goTo };
 }

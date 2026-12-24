@@ -20,7 +20,7 @@ export default function Header() {
   };
 
   return (
-    <header className="header wrap">
+    <header className="header wide">
       <nav aria-label="Main">
         <a href="#work">Work</a>
         <a href="#experience">Experience</a>

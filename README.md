@@ -19,15 +19,13 @@ npm run lint
 |---|---|
 | `src/content.js` | Projects, jobs, certificates and links. Most text changes happen here |
 | `src/components/` | Page sections |
-| `src/scenes/` | The two 3D scenes: the chess board in the hero and the Second Look lens |
-| `public/sea/` | The picture behind the contact section, for day and night, wide and tall screens |
-| `art/` | Blender scripts that made that picture. Textures and skies are from Poly Haven (CC0) |
+| `src/camera.js` | The scroll: from the opening, into each project, and on to the list |
+| `src/pager.js` | One wheel turn or key press moves one stop |
+| `src/scenes/` | The Second Look lens, the page's one 3D scene |
 | `resume/resume.tex` | Résumé source. The built PDF is `public/osama-ayaz-resume.pdf` |
 
-## The 3D scenes
+## How the scroll works
 
-They are plain three.js and load after the text, only when they are about to be seen. They
-stop drawing when off screen and skip the animation for people who prefer reduced motion.
-
-The board shows Paul Morphy's 1858 Opera Game, paused before the finish. To use another
-game, change `GAME` and `PAUSE` in `src/scenes/chess.js`.
+The small screens under the name are the real project sections, seen from far away. Scrolling
+moves one camera: into a project, back out, across, and into the next. It follows the scroll
+position, so it also runs backwards. People who prefer reduced motion get direct cuts.

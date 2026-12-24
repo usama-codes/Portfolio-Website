@@ -1,32 +1,70 @@
-const STOPS = '.hero, .stop, #experience, .contact';
-const SETTLE = 650; // ms a step needs before the next can start
+const STOPS = '.stop, #experience, .contact';
 const QUIET = 140; // ms without wheel events that ends a gesture
+const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
 
-/**
- * One wheel gesture moves one stop. CSS scroll snapping handles touch and keys, but
- * springs back after a single mouse-wheel notch, which is too short to reach the next stop.
- */
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+const short = window.matchMedia('(max-height: 559px)');
+let frame = 0;
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  document.documentElement.style.scrollSnapType = '';
+}
+
+/** Scrolls to `top` at our own pace: a whole screen of camera movement takes longer than one row of the list. */
+export function glide(top) {
+  const from = window.scrollY;
+  const distance = Math.abs(top - from);
+  const jump = (y) => window.scrollTo({ top: y, behavior: 'instant' });
+  stop();
+  if (still.matches || distance < 2) {
+    jump(top);
+    return;
+  }
+  const journey = document.querySelector('.journey')?.offsetHeight ?? 0;
+  const long = Math.max(top, from) < journey && distance > window.innerHeight * 0.75;
+  const length = long ? 850 + 300 * (distance / window.innerHeight) : 650;
+  const start = performance.now();
+  // Snapping would pull every in-between position back to the nearest stop.
+  document.documentElement.style.scrollSnapType = 'none';
+  const tick = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / length));
+    jump(from + (top - from) * (t - Math.sin(2 * Math.PI * t) / (2 * Math.PI) * 0.85));
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else {
+      jump(top);
+      stop();
+    }
+  };
+  frame = requestAnimationFrame(tick);
+}
+
+/** The next stop in that direction, or null while a section taller than the screen still has more to show. */
+function next(down) {
+  const here = window.scrollY;
+  const view = window.innerHeight;
+  const boxes = [...document.querySelectorAll(STOPS)].map((el) => {
+    const { top, height } = el.getBoundingClientRect();
+    return { top: Math.round(top + here), bottom: Math.round(top + here + height) };
+  });
+  const tall = boxes.find((b) => b.bottom - b.top > view + 4 && b.top <= here + 2 && b.bottom > here + 2);
+  if (tall && (down ? here + view < tall.bottom - 2 : here > tall.top + 2)) return null;
+  const end = document.documentElement.scrollHeight - view;
+  const tops = boxes.map((b) => Math.min(b.top, end));
+  return (down ? tops.find((t) => t > here + 4) : tops.findLast((t) => t < here - 4)) ?? here;
+}
+
+/** One wheel gesture or key press moves one stop. Touch keeps the browser's own scrolling and snapping. */
 export function startPager() {
-  const short = window.matchMedia('(max-height: 559px)');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let movedAt = 0;
   let lastAt = 0;
   let lastSize = 0;
+  const off = () => short.matches || document.querySelector('dialog[open]');
 
   const onWheel = (e) => {
-    if (e.ctrlKey || short.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
-    const down = e.deltaY > 0;
-    const here = window.scrollY;
-    const view = window.innerHeight;
-
-    const boxes = [...document.querySelectorAll(STOPS)].map((el) => {
-      const { top, height } = el.getBoundingClientRect();
-      return { top: Math.round(top + here), bottom: Math.round(top + here + height) };
-    });
-    // A section taller than the screen scrolls normally until its end is reached.
-    const tall = boxes.find((b) => b.bottom - b.top > view + 4 && b.top <= here + 2 && b.bottom > here + 2);
-    if (tall && (down ? here + view < tall.bottom - 2 : here > tall.top + 2)) return;
-
+    if (e.ctrlKey || off() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const to = frame ? 0 : next(e.deltaY > 0);
+    if (to === null) return;
     e.preventDefault();
     const now = performance.now();
     const size = Math.abs(e.deltaY);
@@ -35,16 +73,45 @@ export function startPager() {
     const fresh = now - lastAt > QUIET || size > lastSize * 1.6 + 8 || (e.deltaMode === 0 && size >= 100);
     lastAt = now;
     lastSize = size;
-    if (!fresh || now - movedAt < SETTLE) return;
+    if (fresh && !frame) glide(to);
+  };
 
-    const end = document.documentElement.scrollHeight - view;
-    const tops = boxes.map((b) => Math.min(b.top, end));
-    const next = down ? tops.find((t) => t > here + 4) : tops.findLast((t) => t < here - 4);
-    if (next === undefined) return;
-    movedAt = now;
-    window.scrollTo({ top: next, behavior: still.matches ? 'instant' : 'smooth' });
+  const onKey = (e) => {
+    const way = e.key === ' ' && e.shiftKey ? -1 : KEYS[e.key];
+    if (!way || e.ctrlKey || e.metaKey || e.altKey || off()) return;
+    if (e.key === ' ' && e.target.closest('a, button')) return;
+    const to = frame ? 0 : next(way > 0);
+    if (to === null) return;
+    e.preventDefault();
+    if (!frame) glide(to);
+  };
+
+  // Menu links cross many projects at once, so they cut to the section with a short fade.
+  const onClick = (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(link.hash.slice(1));
+    if (!target || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    stop();
+    const go = () => {
+      target.scrollIntoView({ behavior: 'instant' });
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      window.history.pushState(null, '', link.hash);
+    };
+    if (document.startViewTransition && !still.matches) document.startViewTransition(go);
+    else go();
   };
 
   window.addEventListener('wheel', onWheel, { passive: false });
-  return () => window.removeEventListener('wheel', onWheel);
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('touchstart', stop, { passive: true });
+  document.addEventListener('click', onClick);
+  return () => {
+    stop();
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('touchstart', stop);
+    document.removeEventListener('click', onClick);
+  };
 }
