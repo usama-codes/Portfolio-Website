@@ -41,7 +41,7 @@ export function glide(top) {
   frame = requestAnimationFrame(tick);
 }
 
-/** The next stop in that direction, or null while a section taller than the screen still has more to show. */
+/** Where one step in that direction leads: the next stop, or further along a section taller than the screen. */
 function next(down) {
   const here = window.scrollY;
   const view = window.innerHeight;
@@ -50,10 +50,53 @@ function next(down) {
     return { top: Math.round(top + here), bottom: Math.round(top + here + height) };
   });
   const tall = boxes.find((b) => b.bottom - b.top > view + 4 && b.top <= here + 2 && b.bottom > here + 2);
-  if (tall && (down ? here + view < tall.bottom - 2 : here > tall.top + 2)) return null;
+  // Left to the browser, a small overflow scrolls a little and snaps straight back.
+  const left = tall && (down ? tall.bottom - view - here : here - tall.top);
+  if (left > 24) return here + (down ? 1 : -1) * Math.min(left, view * 0.8);
   const end = document.documentElement.scrollHeight - view;
   const tops = boxes.map((b) => Math.min(b.top, end));
   return (down ? tops.find((t) => t > here + 4) : tops.findLast((t) => t < here - 4)) ?? here;
+}
+
+let trip = 0;
+
+/**
+ * Takes a menu link to its section. The next stop along is a plain camera move. Anything
+ * further would cross many projects, so the new section slides over the old one like a sheet
+ * coming down, or up, and the old one sinks back. The section then plays its entrance.
+ */
+function travel(target, hash) {
+  stop();
+  const land = () => {
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+  };
+  const by = target.getBoundingClientRect().top;
+  const top = Math.min(window.scrollY + by, document.documentElement.scrollHeight - window.innerHeight);
+  const journey = document.querySelector('.journey').offsetHeight;
+  const close = Math.abs(by) < window.innerHeight * 1.1 && Math.max(top, window.scrollY) < journey - window.innerHeight / 2;
+  if (Math.abs(top - window.scrollY) < 2 || (close && !short.matches)) {
+    land();
+    glide(top);
+    return;
+  }
+  const go = () => {
+    target.scrollIntoView({ behavior: 'instant' });
+    land();
+    window.dispatchEvent(new Event('arrive'));
+  };
+  if (!document.startViewTransition || still.matches) {
+    go();
+    return;
+  }
+  const root = document.documentElement;
+  trip += 1;
+  const mine = trip;
+  root.dataset.travel = by > 0 ? 'down' : 'up';
+  document.startViewTransition(go).finished.finally(() => {
+    if (mine === trip) delete root.dataset.travel;
+  });
 }
 
 /** One wheel gesture or key press moves one stop. Touch keeps the browser's own scrolling and snapping. */
@@ -65,7 +108,6 @@ export function startPager() {
   const onWheel = (e) => {
     if (e.ctrlKey || off() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const to = frame ? 0 : next(e.deltaY > 0);
-    if (to === null) return;
     e.preventDefault();
     const now = performance.now();
     const size = Math.abs(e.deltaY);
@@ -80,28 +122,19 @@ export function startPager() {
   const onKey = (e) => {
     const way = e.key === ' ' && e.shiftKey ? -1 : KEYS[e.key];
     if (!way || e.ctrlKey || e.metaKey || e.altKey || off()) return;
+    if (e.target.closest('[data-keys]')) return;
     if (e.key === ' ' && e.target.closest('a, button')) return;
     const to = frame ? 0 : next(way > 0);
-    if (to === null) return;
     e.preventDefault();
     if (!frame) glide(to);
   };
 
-  // Menu links cross many projects at once, so they cut to the section with a short fade.
   const onClick = (e) => {
     const link = e.target.closest('a[href^="#"]');
     const target = link && document.getElementById(link.hash.slice(1));
     if (!target || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    stop();
-    const go = () => {
-      target.scrollIntoView({ behavior: 'instant' });
-      target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-      window.history.pushState(null, '', link.hash);
-    };
-    if (document.startViewTransition && !still.matches) document.startViewTransition(go);
-    else go();
+    travel(target, link.hash);
   };
 
   window.addEventListener('wheel', onWheel, { passive: false });

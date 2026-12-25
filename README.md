@@ -21,6 +21,8 @@ npm run lint
 | `src/components/` | Page sections |
 | `src/camera.js` | The scroll: from the opening, into each project, and on to the list |
 | `src/pager.js` | One wheel turn or key press moves one stop |
+| `src/store.js` | Short messages with Undo |
+| `src/motion.js` | Rubber band and magnetic pull |
 | `src/scenes/` | The Second Look lens, the page's one 3D scene |
 | `resume/resume.tex` | Résumé source. The built PDF is `public/osama-ayaz-resume.pdf` |
 

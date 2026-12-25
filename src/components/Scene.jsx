@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function Scene({ load, onReady, options, paused = false, children }) {
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,7 +24,7 @@ export default function Scene({ load, onReady, options, paused = false, children
           onReady?.(scene);
           setReady(true);
         })
-        .catch(() => {}); // no WebGL: the stand-in stays
+        .catch(() => setFailed(true)); // no WebGL: the stand-in stays, but stops looking busy
     }, { rootMargin: '300px' });
     io.observe(canvas);
 
@@ -38,7 +39,7 @@ export default function Scene({ load, onReady, options, paused = false, children
   }, []);
 
   return (
-    <div className="scene" data-ready={ready} data-paused={paused}>
+    <div className="scene" data-ready={ready} data-failed={failed} data-paused={paused}>
       <div className="scene-standin" aria-hidden="true">{children}</div>
       <canvas ref={canvasRef} aria-hidden="true" />
     </div>

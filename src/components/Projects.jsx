@@ -1,10 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 import Hero from './Hero';
+import Ledger from './Ledger';
 import Scene from './Scene';
 import Note from './Note';
 import Out from './Out';
 import Reshape from './Reshape';
 import Sketches from './Sketches';
+import Star from './Star';
 import Timer from './Timer';
 import { screensInto, useCycle, useSteps } from './hooks';
 import { GITHUB, mainProjects, moreProjects } from '../content';
@@ -35,6 +37,7 @@ function Panel({ id, title, links, copy, active, near, onFocus, children }) {
         <div className="panel-copy">{copy}</div>
         <p className="links">
           {links.map(([label, href]) => <Out key={label} href={href} label={`${title}: ${label}`}>{label}</Out>)}
+          <Star name={title} href={links.find(([label]) => label === 'Code')[1]} />
         </p>
       </div>
     </article>
@@ -70,18 +73,22 @@ function Ask({ inView }) {
   const q = QUESTIONS[i];
   return (
     <>
-    <button type="button" className="raqam" onClick={next} aria-label="The same question in Urdu, Roman Urdu and English. Show the next one">
+    <div className="raqam">
+    <button type="button" className="raqam-ask" onClick={next} aria-label="The same question in Urdu, Roman Urdu and English. Show the next one">
       <span className="coin" style={{ '--turn': `${i * 360}deg` }}><span lang="ur">ر</span></span>
       <span className="question" key={i} lang={q.lang} dir={q.dir}>
         {q.text.split(' ').map((w, n) => <span key={n} style={{ '--n': n }}>{w}{' '}</span>)}
       </span>
     </button>
+    <Ledger />
+    </div>
     <Timer step={i} ms={4200} running={inView} />
     </>
   );
 }
 
 function Row({ project: p, active, onPick }) {
+  const code = p.links.find(([label]) => label === 'Code');
   return (
     <li data-active={active} onFocus={onPick} onClick={onPick}>
       <h3>{p.name}</h3>
@@ -89,6 +96,7 @@ function Row({ project: p, active, onPick }) {
       <p className="what">{p.what}<span className="built">{p.built}</span></p>
       <p className="links">
         {p.links.map(([label, href]) => <Out key={label} href={href} label={`${p.name}: ${label}`}>{label}</Out>)}
+        {code && <Star name={p.name} href={code[1]} />}
       </p>
       </div>
     </li>
@@ -126,7 +134,7 @@ export default function Projects() {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', ask);
       window.removeEventListener('resize', ask);
-      stage.querySelectorAll('.track, .hero, .hero-text').forEach((el) => el.removeAttribute('style'));
+      stage.querySelectorAll('.track, .panel, .hero, .hero-text').forEach((el) => el.removeAttribute('style'));
     };
   }, [open, ref]);
 
@@ -174,12 +182,12 @@ export default function Projects() {
                 training and testing.
               </p>
               <p>The cut-off was the last mistake: it was tuned for balance, when a screening tool should be tuned to miss less.</p>
-              <p>I fixed all of it and trained it again. On 207 patients it had never seen, the new model caught 66 of 83 cancers and wrongly flagged 17% of harmless spots.</p>
+              <p>I fixed all of it and trained it again.</p>
             </Note>
           </>
         }
       >
-        {(active) => <Scene load={loadLens} paused={!active} />}
+        {(active) => <Scene load={loadLens} paused={!active}><span className="skeleton" /></Scene>}
       </Panel>
 
       <Panel

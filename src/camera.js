@@ -19,10 +19,10 @@ export function aim(stage, at, count) {
   const far = slot.width / w;
   const pitch = (second.left - slot.left) / far;
 
-
   let scale = 1;
   let x = 0;
   let y = 0;
+  let front = 0; // the panel the camera faces, as a fraction while it moves across
   if (at < 1) {
     scale = far ** (1 - ease(clamp(at)));
     const k = (scale - far) / (1 - far);
@@ -33,6 +33,7 @@ export function aim(stage, at, count) {
     const f = on % 1;
     const step = Math.floor(on) - 1;
     const gone = ease(part(at, count, count + 0.9));
+    front = step + ease(f);
     scale = 1 - 0.3 * Math.sin(Math.PI * f) ** 2 - 0.22 * gone;
     x = w / 2 - ((step + ease(f)) * pitch + w / 2) * scale;
     y = (h / 2) * (1 - scale) - h * 1.05 * gone;
@@ -42,6 +43,13 @@ export function aim(stage, at, count) {
   track.style.setProperty('--round', `${(back * Math.min(20, w * 0.018)) / scale ** 0.75}px`);
   track.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   track.style.visibility = at > count + 0.92 ? 'hidden' : '';
+
+  // Panels turn away from the camera on either side of the one it faces, like a carousel.
+  const depth = ease(part(at, 0.55, 1));
+  stage.querySelectorAll('.panel').forEach((panel, i) => {
+    const off = Math.max(-1, Math.min(1, i - front)) * depth;
+    panel.style.transform = Math.abs(off) < 0.002 ? '' : `perspective(${w * 1.4}px) rotateY(${off * -24}deg) scale(${1 - Math.abs(off) * 0.1})`;
+  });
 
   const text = hero.querySelector('.hero-text');
   const leave = part(at, 0, 0.45);

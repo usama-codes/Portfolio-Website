@@ -5,6 +5,7 @@ import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Contact from './components/Contact';
 import Ruler from './components/Ruler';
+import Toasts from './components/Toasts';
 import { mainProjects, moreProjects } from './content';
 import { startPager } from './pager';
 
@@ -35,6 +36,7 @@ export default function App() {
       </main>
       <Contact />
       <Ruler marks={MARKS} />
+      <Toasts />
       <Analytics />
     </>
   );
