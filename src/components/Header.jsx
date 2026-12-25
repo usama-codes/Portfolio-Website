@@ -9,11 +9,12 @@ const initial = () =>
 
 const LINKS = [['work', 'Work'], ['experience', 'Experience'], ['contact', 'Contact']];
 
-/** A switch whose knob stretches as it travels. The new theme spreads over the page from it. */
+/** A switch whose knob stretches as it travels. On large screens the new theme spreads over the page from it. */
 function Theme() {
   const [theme, setTheme] = useState(initial);
   const [used, setUsed] = useState(false);
   const button = useRef(null);
+  const fading = useRef(0);
   const next = theme === 'dark' ? 'light' : 'dark';
 
   const toggle = async () => {
@@ -31,8 +32,14 @@ function Theme() {
         setUsed(true);
       });
     };
-    if (!document.startViewTransition || still()) {
+    // The wipe lays a picture of the page over the page. On phones the address bar can move one
+    // against the other, so there the colours fade where they are; see `data-fade` in index.css.
+    const wide = window.matchMedia('(hover: hover) and (min-width: 861px)').matches;
+    if (!wide || !document.startViewTransition || still()) {
+      root.dataset.fade = '';
       change();
+      clearTimeout(fading.current);
+      fading.current = setTimeout(() => delete root.dataset.fade, 450);
       return;
     }
     const { left, top, width, height } = button.current.getBoundingClientRect();
@@ -74,7 +81,8 @@ export default function Header() {
       const half = window.innerHeight / 2;
       const past = (sel) => document.querySelector(sel).getBoundingClientRect().top < half;
       const away = window.scrollY > window.innerHeight * 0.4;
-      setSmall(away);
+      // Early enough that the name never slides under bare header text.
+      setSmall(window.scrollY > 12);
       setHere(past('.contact') ? 'contact' : past('#experience') ? 'experience' : away ? 'work' : null);
     };
     read();

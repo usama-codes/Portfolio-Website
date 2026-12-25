@@ -35,6 +35,21 @@
   --brass: #e8b765; color-scheme: dark;
 }
 
+/* Typed as colours, so a theme change can fade them. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --raised { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #1d1a22; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #1d1a22; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --signal { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --violet { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --on-violet { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --lavender { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --skin { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --sage { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+@property --brass { syntax: '<color>'; inherits: true; initial-value: #e6e8f0; }
+:root[data-fade] { transition: --ground 0.4s, --raised 0.4s, --ink 0.4s, --muted 0.4s, --line 0.4s, --accent 0.4s, --signal 0.4s, --violet 0.4s, --on-violet 0.4s, --lavender 0.4s, --skin 0.4s, --sage 0.4s, --brass 0.4s; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-snap-type: y mandatory; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.55 var(--text); }
@@ -43,8 +58,8 @@ h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; padding-block: 0.3em; }
 /* A faint line that a full one sweeps over from the left, and leaves by the right. */
-a, .note-open, .note-close { --y: calc(50% + 0.74em); background: linear-gradient(currentColor, currentColor) 100% var(--y) / 0 1.5px no-repeat, linear-gradient(color-mix(in srgb, currentColor 45%, transparent), color-mix(in srgb, currentColor 45%, transparent)) 0 var(--y) / 100% 1.5px no-repeat; transition: background-size 0.45s var(--ease); }
-:is(a, .note-open, .note-close):is(:hover, :focus-visible) { background-position: 0 var(--y), 0 var(--y); background-size: 100% 1.5px, 100% 1.5px; }
+a, .certs span, .note-open, .note-close { --y: calc(50% + 0.74em); background: linear-gradient(currentColor, currentColor) 100% var(--y) / 0 1.5px no-repeat, linear-gradient(color-mix(in srgb, currentColor 45%, transparent), color-mix(in srgb, currentColor 45%, transparent)) 0 var(--y) / 100% 1.5px no-repeat; transition: background-size 0.45s var(--ease); }
+:is(a, .note-open, .note-close):is(:hover, :focus-visible), .certs a:is(:hover, :focus-visible) span { background-position: 0 var(--y), 0 var(--y); background-size: 100% 1.5px, 100% 1.5px; }
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
@@ -385,7 +400,9 @@ html:has(.stage .note[open]:not([data-closing='true'])) .stage { scale: 0.965; b
 .fold ul { max-width: 38em; padding: 0.15rem 0 0.5rem 1.1rem; }
 .fold li::marker { color: var(--muted); }
 .study p { margin-top: 0.5rem; }
-.certs a { font-weight: 500; }
+/* Long names wrap on phones. The line belongs to the text inside, so it runs under every row. */
+.links.certs a { font-weight: 500; background: none; }
+.certs span { padding-block: 0.3em; }
 /* Line by line, as each part first comes into view. */
 .role > div:first-child > *, .role > .code, .role > .graph, .certs a { opacity: 0; }
 .role[data-seen='true'] > div:first-child > *, .role[data-seen='true'] > :is(.code, .graph), .role[data-seen='true'] ~ .study .certs a { opacity: 1; animation: reveal 0.7s calc(var(--n, 0) * 80ms) backwards var(--ease); }
