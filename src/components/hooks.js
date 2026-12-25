@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { glide } from '../pager';
+import { glide, short } from '../pager';
 
 /** `seen` turns true once and stays; `inView` follows the element. */
 export function useInView(threshold = 0.35) {
@@ -31,6 +31,15 @@ export function useCycle(length, ms, running) {
 }
 
 /**
+ * How far `section` has scrolled, in the screens its stops are spaced by. The window height
+ * is no use for this: on phones it grows when the address bar hides, and the stops do not move.
+ */
+export function screensInto(section) {
+  const screen = section.querySelector('.stop').offsetHeight || window.innerHeight;
+  return -section.getBoundingClientRect().top / screen;
+}
+
+/**
  * Turns scrolling through a tall section into steps. `stops` are step positions in
  * screen heights; the page snaps to them (see `.stop` in index.css). On screens too
  * short to pin a full scene, `step` is null and everything is laid out in the open.
@@ -41,11 +50,8 @@ export function useSteps(stops) {
   const [near, setNear] = useState(false);
 
   useEffect(() => {
-    const short = window.matchMedia('(max-height: 559px)');
     const read = () => {
-      const { top, height } = ref.current.getBoundingClientRect();
-      const screen = height / (stops[stops.length - 1] + 1);
-      const at = -top / screen;
+      const at = screensInto(ref.current);
       setNear(at > -0.6 && at < stops[stops.length - 1] + 0.8);
       if (short.matches) {
         setStep(null);

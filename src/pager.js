@@ -3,7 +3,8 @@ const QUIET = 140; // ms without wheel events that ends a gesture
 const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-const short = window.matchMedia('(max-height: 559px)');
+/** Too short to pin a scene. Matches the media query in index.css. */
+export const short = window.matchMedia('(max-height: 559px) and (orientation: landscape), (max-height: 479px)');
 let frame = 0;
 
 function stop() {

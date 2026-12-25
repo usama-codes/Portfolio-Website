@@ -6,7 +6,7 @@ import Out from './Out';
 import Reshape from './Reshape';
 import Sketches from './Sketches';
 import Timer from './Timer';
-import { useCycle, useSteps } from './hooks';
+import { screensInto, useCycle, useSteps } from './hooks';
 import { GITHUB, mainProjects, moreProjects } from '../content';
 import { aim } from '../camera';
 import words from '../words.json';
@@ -114,7 +114,7 @@ export default function Projects() {
     let live = true;
     const draw = () => {
       frame = 0;
-      aim(stage, Math.max(0, -section.getBoundingClientRect().top / window.innerHeight), PANELS.length);
+      aim(stage, Math.max(0, screensInto(section)), PANELS.length);
     };
     const ask = () => { if (live) frame ||= requestAnimationFrame(draw); };
     draw();
@@ -131,7 +131,7 @@ export default function Projects() {
   }, [open, ref]);
 
   return (
-    <section ref={ref} className="journey" aria-label="Introduction and work" style={{ '--screens': LAST + 1 }}>
+    <section ref={ref} className="journey" aria-label="Introduction and work" style={{ '--last': LAST }}>
       {STOPS.map((at) => <i key={at} id={at === 1 ? 'work' : undefined} className="stop" style={{ '--at': at }} />)}
       <div className="stage">
       <Hero projects={mainProjects} active={open || step === 0} onPick={(i) => goTo(i + 1)} />
@@ -174,7 +174,7 @@ export default function Projects() {
                 training and testing.
               </p>
               <p>The cut-off was the last mistake: it was tuned for balance, when a screening tool should be tuned to miss less.</p>
-              <p>A corrected model is in training. Until it is ready, the site still runs the first one.</p>
+              <p>I fixed all of it and trained it again. On 207 patients it had never seen, the new model caught 66 of 83 cancers and wrongly flagged 17% of harmless spots.</p>
             </Note>
           </>
         }
