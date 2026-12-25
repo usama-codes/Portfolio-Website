@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import Clock from './Clock';
 import Letters from './Letters';
 import Out from './Out';
+import { Swap } from './Icons';
+import Resume from './Resume';
+import Write from './Write';
 import { useInView } from './hooks';
-import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../content';
+import { useMagnets } from '../motion';
+import { EMAIL, GITHUB, LINKEDIN } from '../content';
 
 const [user, domain] = EMAIL.split('@');
 
@@ -11,6 +15,8 @@ export default function Contact() {
   const { ref, seen } = useInView(0.3);
   const address = useRef(null);
   const button = useRef(null);
+  const [ticked, setTicked] = useState(false);
+  useMagnets(ref);
   const [from, setFrom] = useState({});
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('');
@@ -23,6 +29,16 @@ export default function Contact() {
     }, 2600);
     return () => clearTimeout(id);
   }, [status]);
+
+  // The tick outlasts the flood, so it is still there when the button comes back into view.
+  useEffect(() => {
+    if (copied) {
+      setTicked(true);
+      return undefined;
+    }
+    const id = setTimeout(() => setTicked(false), 1500);
+    return () => clearTimeout(id);
+  }, [copied]);
 
   const copy = async () => {
     try {
@@ -47,21 +63,20 @@ export default function Contact() {
           <div>
             <p>I am looking for software and AI roles, in Islamabad or remote. It is <Clock /> here.</p>
             <p className="address"><span ref={address}><Out href={`mailto:${EMAIL}`}>{EMAIL}</Out></span></p>
-            <p className="contact-row">
-              <button type="button" className="copy" ref={button} onClick={copy}>
-                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                  <path d="M7 6V4.500A1.500 1.500 0 0 1 8.500 3h7A1.500 1.500 0 0 1 17 4.500v7a1.500 1.500 0 0 1-1.500 1.500H14M4.500 7h7A1.500 1.500 0 0 1 13 8.500v7a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3 15.500v-7A1.500 1.500 0 0 1 4.500 7Z" />
-                </svg>
+            <div className="contact-row">
+              <Write />
+              <button type="button" className="copy quiet" data-magnet ref={button} onClick={copy}>
+                <Swap from="copy" to="check" on={ticked} />
                 Copy address
               </button>
               <span role="status" className={copied ? 'hidden' : undefined}>{status}</span>
-            </p>
+            </div>
           </div>
-          <p className="links">
+          <div className="links">
             <Out href={GITHUB}>GitHub</Out>
             <Out href={LINKEDIN}>LinkedIn</Out>
-            <Out href={RESUME}>Résumé</Out>
-          </p>
+            <Resume />
+          </div>
         </div>
       </div>
       <div className="flood" style={from} aria-hidden="true" onClick={() => setCopied(false)}>

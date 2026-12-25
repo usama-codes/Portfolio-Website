@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { glide, short } from '../pager';
 
-/** `seen` turns true once and stays; `inView` follows the element. */
+/** `seen` turns true once and stays, until a menu link arrives and plays the entrances again. `inView` follows the element. */
 export function useInView(threshold = 0.35) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [arrivals, setArrivals] = useState(0);
+  useEffect(() => {
+    const again = () => {
+      setSeen(false);
+      setArrivals((n) => n + 1);
+    };
+    window.addEventListener('arrive', again);
+    return () => window.removeEventListener('arrive', again);
+  }, []);
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
       setInView(e.isIntersecting);
@@ -13,7 +22,7 @@ export function useInView(threshold = 0.35) {
     }, { threshold });
     io.observe(ref.current);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, arrivals]);
   return { ref, inView, seen };
 }
 
