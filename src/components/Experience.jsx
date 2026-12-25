@@ -60,7 +60,7 @@ export default function Experience() {
         <h2>Software Engineering at NUST</h2>
         <p className="when">Bachelor of Engineering, 2023 to 2027</p>
         <p className="links certs">
-          {certificates.map(([name, href]) => <Out key={href} href={href}>{name}</Out>)}
+          {certificates.map(([name, href]) => <Out key={href} href={href}><span>{name}</span></Out>)}
         </p>
       </div>
     </section>
