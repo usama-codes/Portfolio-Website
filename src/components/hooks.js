@@ -28,6 +28,13 @@ export function useInView(threshold = 0.35) {
 
 export const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** `still`, for use while rendering: false in the prerendered page, then the visitor's real setting. */
+export function useStill() {
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => setQuiet(still()), []);
+  return quiet;
+}
+
 /** Steps through `length` items while `running`; call `next` to skip ahead. */
 export function useCycle(length, ms, running) {
   const [index, setIndex] = useState(0);

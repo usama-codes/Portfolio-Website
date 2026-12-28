@@ -1,4 +1,4 @@
-import { still, useCycle } from './hooks';
+import { useStill, useCycle } from './hooks';
 
 const PACKETS = [
   { bytes: 'A5 01 03 00 1C 01', value: '{ slot: 3, taken: true }' },
@@ -9,8 +9,9 @@ const PACKETS = [
 /** What a device sends, and what the app makes of it. */
 export function Packets({ running }) {
   const [tick] = useCycle(PACKETS.length * 10, 320, running);
+  const quiet = useStill();
   const { bytes, value } = PACKETS[Math.floor(tick / 10)];
-  const read = still() ? 9 : tick % 10;
+  const read = quiet ? 9 : tick % 10;
   return (
     <div className="code" aria-hidden="true">
       <span className="bytes">{bytes.split(' ').map((b, i) => <span key={i} data-read={i <= read}>{b}</span>)}</span>

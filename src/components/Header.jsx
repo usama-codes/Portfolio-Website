@@ -11,11 +11,14 @@ const LINKS = [['work', 'Work'], ['experience', 'Experience'], ['contact', 'Cont
 
 /** A switch whose knob stretches as it travels. On large screens the new theme spreads over the page from it. */
 function Theme() {
-  const [theme, setTheme] = useState(initial);
+  const [theme, setTheme] = useState('light');
   const [used, setUsed] = useState(false);
   const button = useRef(null);
   const fading = useRef(0);
   const next = theme === 'dark' ? 'light' : 'dark';
+
+  // The prerendered page cannot know the theme, so it is read once the page is live.
+  useLayoutEffect(() => setTheme(initial()), []);
 
   const toggle = async () => {
     const root = document.documentElement;
