@@ -19,7 +19,12 @@ const FIRST_ROW = PANELS.length + 1;
 const STOPS = [0, ...PANELS.map((_, i) => i + 1), ...moreProjects.map((_, i) => FIRST_ROW + i / 2)];
 const LAST = STOPS[STOPS.length - 1];
 
-const loadLens = () => import('../scenes/lens').then((m) => m.mountLens);
+// The 3D code is heavy, so it waits until the page itself has loaded.
+const loaded = () => new Promise((done) => {
+  if (document.readyState === 'complete') done();
+  else window.addEventListener('load', done, { once: true });
+});
+const loadLens = () => loaded().then(() => import('../scenes/lens')).then((m) => m.mountLens);
 
 function Panel({ id, title, links, copy, active, near, onFocus, children }) {
   // Each arrival gets a new key, so the scene plays from its beginning.
@@ -194,7 +199,7 @@ export default function Projects() {
         id="raqam"
         {...panel(2)}
         title="Raqam AI"
-        links={[['Site', 'https://raqam-ai.vercel.app/'], ['Code', `${GITHUB}/raqam-ai`]]}
+        links={[['Site', 'https://raqamai.tech/'], ['Code', `${GITHUB}/raqam-ai`]]}
         copy={<p>Ask your money a question, in Urdu first. It answers from your own accounts and changes nothing until you say yes.</p>}
       >
         {(active, visit) => <Ask key={visit} inView={active} />}

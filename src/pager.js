@@ -2,9 +2,12 @@ const STOPS = '.stop, #experience, .contact';
 const QUIET = 140; // ms without wheel events that ends a gesture
 const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
 
-const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+// The build also renders the page to HTML, where there is no window.
+const media = (query) => (typeof window === 'undefined' ? { matches: false } : window.matchMedia(query));
+
+const still = media('(prefers-reduced-motion: reduce)');
 /** Too short to pin a scene. Matches the media query in index.css. */
-export const short = window.matchMedia('(max-height: 559px) and (orientation: landscape), (max-height: 479px)');
+export const short = media('(max-height: 559px) and (orientation: landscape), (max-height: 479px)');
 let frame = 0;
 
 function stop() {

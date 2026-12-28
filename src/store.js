@@ -13,7 +13,7 @@ const subscribe = (fn) => {
   return () => listeners.delete(fn);
 };
 
-export const useToasts = () => useSyncExternalStore(subscribe, () => toasts);
+export const useToasts = () => useSyncExternalStore(subscribe, () => toasts, () => toasts);
 
 export function toast(text, undo) {
   count += 1;

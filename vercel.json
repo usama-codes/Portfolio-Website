@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "osamaayaz.vercel.app" }],
+      "destination": "https://www.osamaayaz.dev/:path*",
+      "permanent": true
+    }
+  ]
+}
